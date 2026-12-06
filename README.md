@@ -1,0 +1,104 @@
+# Kalkulator Harga Jasa Freelance
+
+Kalkulator harga jasa berbasis web, tanpa build step dan tanpa dependensi.
+Isi estimasi jam, tarif, biaya operasional, margin, diskon, dan uang muka,
+lalu salin ringkasan penawarannya sebagai teks siap kirim ke WhatsApp.
+
+Dibuat untuk freelancer yang sering menghitung harga penawaran manual dan
+ingin rinciannya transparan, baik untuk diri sendiri maupun untuk klien.
+
+## Cara pakai
+
+Tidak perlu instal apa pun. Buka `index.html` langsung di browser:
+
+```bash
+# pilihan 1: buka file-nya
+xdg-open index.html        # Linux
+open index.html            # macOS
+
+# pilihan 2: server statis sederhana
+python3 -m http.server 8000
+# lalu buka http://localhost:8000
+```
+
+Isian:
+
+| Kolom | Arti |
+|---|---|
+| Nama proyek | Judul penawaran, boleh kosong |
+| Estimasi jam | Perkiraan jam kerja |
+| Tarif per jam (Rp) | Harga satu jam kerja kamu |
+| Biaya operasional (Rp) | Biaya di luar tenaga: domain, hosting, transport, dan sejenisnya |
+| Margin (%) | Keuntungan di atas subtotal |
+| Diskon (%) | Potongan dari total sebelum diskon, 0-100 |
+| Uang muka (%) | Persentase yang dibayar di awal, 0-100 |
+
+Hasilnya terhitung otomatis setiap kolom diubah. Tombol
+**Salin ringkasan untuk WhatsApp** menyalin teks penawaran seperti ini:
+
+```text
+Penawaran harga: Landing page UMKM
+
+Estimasi kerja: 10 jam x Rp50.000 = Rp500.000
+Biaya operasional: Rp100.000
+Subtotal: Rp600.000
+Margin 20%: Rp120.000
+Total: Rp720.000
+Uang muka 50%: Rp360.000
+Pelunasan: Rp360.000
+```
+
+## Rumus yang dipakai
+
+Ditulis terbuka supaya bisa diperiksa:
+
+```text
+biaya tenaga        = estimasi jam x tarif per jam
+subtotal            = biaya tenaga + biaya operasional
+margin              = subtotal x margin% / 100
+total sebelum diskon = subtotal + margin
+diskon              = total sebelum diskon x diskon% / 100
+total akhir         = total sebelum diskon - diskon
+uang muka           = total akhir x uang muka% / 100
+pelunasan           = total akhir - uang muka
+```
+
+Semua nilai uang dibulatkan ke rupiah terdekat. Input negatif, diskon di
+atas 100%, atau uang muka di atas 100% ditolak dengan pesan error, bukan
+diam-diam diubah jadi nol.
+
+## Struktur file
+
+| File | Isi |
+|---|---|
+| `index.html` | Halaman dan formulir |
+| `styles.css` | Tampilan, mobile-first |
+| `calc.js` | Logika hitung murni, tanpa DOM, bisa dites |
+| `app.js` | Penghubung formulir ke `calc.js` dan tombol salin |
+| `test/calc.test.js` | Tes logika memakai test runner bawaan Node |
+
+## Tes
+
+Butuh Node.js (tanpa `npm install`, tidak ada dependensi):
+
+```bash
+node --test
+```
+
+Tes mencakup hitungan dasar, margin/diskon/uang muka, kasus nol, diskon
+100%, uang muka 100%, pembulatan, penolakan input negatif dan bukan angka,
+format Rupiah, dan isi ringkasan penawaran.
+
+## Batasan
+
+- Alat bantu hitung sederhana, **bukan nasihat pajak, akuntansi, atau
+  keuangan**. Pajak, potongan platform, dan biaya transfer tidak dihitung;
+  tambahkan sendiri lewat biaya operasional atau margin bila perlu.
+- Estimasi jam dan tarif sepenuhnya dari kamu. Kalkulator ini tidak tahu
+  harga pasar dan tidak menjanjikan harga yang "benar".
+- Tidak ada data yang dikirim ke mana pun. Semua hitungan terjadi di
+  browser kamu.
+
+## Lisensi
+
+MIT, lihat [LICENSE](LICENSE).

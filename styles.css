@@ -1,0 +1,192 @@
+:root {
+  --latar: #101418;
+  --panel: #171d24;
+  --teks: #eef2f6;
+  --redup: #a7b3c0;
+  --garis: #2a333e;
+  --aksen: #f2b25c;
+  --aksen-teks: #241503;
+  --error: #ff9d8a;
+  --sukses: #9fe8b1;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--latar);
+  color: var(--teks);
+  font-family:
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    Roboto,
+    sans-serif;
+  line-height: 1.55;
+}
+
+.wadah {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+}
+
+header h1 {
+  font-size: 1.7rem;
+  margin: 0 0 8px;
+  letter-spacing: -0.02em;
+}
+
+header p {
+  color: var(--redup);
+  margin: 0 0 24px;
+}
+
+form,
+.hasil {
+  background: var(--panel);
+  border: 1px solid var(--garis);
+  border-radius: 14px;
+  padding: 20px;
+  margin-bottom: 16px;
+}
+
+label {
+  display: block;
+  font-weight: 600;
+  font-size: 0.92rem;
+  margin-bottom: 16px;
+}
+
+label small {
+  display: block;
+  font-weight: 400;
+  color: var(--redup);
+  margin-top: 6px;
+}
+
+input {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  min-height: 48px;
+  padding: 10px 12px;
+  border: 1px solid var(--garis);
+  border-radius: 10px;
+  background: var(--latar);
+  color: var(--teks);
+  font-size: 1rem;
+}
+
+input:focus {
+  outline: 2px solid var(--aksen);
+  outline-offset: 1px;
+  border-color: transparent;
+}
+
+.baris {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.baris label {
+  margin-bottom: 16px;
+}
+
+.error {
+  color: var(--error);
+  margin: 0;
+  font-weight: 600;
+}
+
+.hasil h2 {
+  margin: 0 0 14px;
+  font-size: 1.15rem;
+}
+
+dl {
+  margin: 0 0 20px;
+}
+
+dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--garis);
+}
+
+dt {
+  color: var(--redup);
+}
+
+dd {
+  margin: 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+dl .total {
+  border-bottom: none;
+  padding-top: 14px;
+}
+
+dl .total dt {
+  color: var(--teks);
+  font-weight: 700;
+}
+
+dl .total dd {
+  font-size: 1.35rem;
+  color: var(--aksen);
+}
+
+button {
+  width: 100%;
+  min-height: 52px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--aksen);
+  color: var(--aksen-teks);
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+button:hover {
+  filter: brightness(1.06);
+}
+
+button:focus-visible {
+  outline: 2px solid var(--teks);
+  outline-offset: 2px;
+}
+
+.sukses {
+  color: var(--sukses);
+  margin: 12px 0 0;
+}
+
+footer p {
+  color: var(--redup);
+  font-size: 0.88rem;
+  margin: 0;
+}
+
+@media (min-width: 560px) {
+  .wadah {
+    padding-top: 40px;
+  }
+
+  header h1 {
+    font-size: 2.1rem;
+  }
+
+  .baris {
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  }
+}

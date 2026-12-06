@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Kalkulator harga jasa freelance: hitung subtotal, margin, diskon, uang muka, dan pelunasan, lalu salin ringkasan penawaran siap kirim WhatsApp."
+    />
+    <title>Kalkulator Harga Jasa Freelance</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="wadah">
+      <header>
+        <h1>Kalkulator Harga Jasa</h1>
+        <p>
+          Hitung harga penawaran dari estimasi jam, tarif, biaya operasional,
+          margin, dan diskon. Hasilnya bisa disalin sebagai teks siap kirim
+          ke WhatsApp.
+        </p>
+      </header>
+
+      <form id="form-hitung" novalidate>
+        <label>
+          Nama proyek
+          <input
+            id="namaProyek"
+            type="text"
+            placeholder="Contoh: Landing page UMKM"
+            autocomplete="off"
+          />
+        </label>
+
+        <div class="baris">
+          <label>
+            Estimasi jam
+            <input id="jam" type="number" min="0" step="any" value="10" />
+          </label>
+          <label>
+            Tarif per jam (Rp)
+            <input
+              id="tarifPerJam"
+              type="number"
+              min="0"
+              step="any"
+              value="50000"
+            />
+          </label>
+        </div>
+
+        <label>
+          Biaya operasional (Rp)
+          <input
+            id="biayaOperasional"
+            type="number"
+            min="0"
+            step="any"
+            value="0"
+          />
+          <small>Domain, hosting, transport, dan biaya lain di luar tenaga.</small>
+        </label>
+
+        <div class="baris">
+          <label>
+            Margin (%)
+            <input id="marginPersen" type="number" min="0" step="any" value="20" />
+          </label>
+          <label>
+            Diskon (%)
+            <input
+              id="diskonPersen"
+              type="number"
+              min="0"
+              max="100"
+              step="any"
+              value="0"
+            />
+          </label>
+          <label>
+            Uang muka (%)
+            <input
+              id="uangMukaPersen"
+              type="number"
+              min="0"
+              max="100"
+              step="any"
+              value="50"
+            />
+          </label>
+        </div>
+
+        <p id="pesan-error" class="error" role="alert" hidden></p>
+      </form>
+
+      <section class="hasil" aria-live="polite">
+        <h2>Rincian</h2>
+        <dl>
+          <div>
+            <dt>Biaya tenaga</dt>
+            <dd id="out-biayaTenaga">-</dd>
+          </div>
+          <div>
+            <dt>Biaya operasional</dt>
+            <dd id="out-biayaOperasional">-</dd>
+          </div>
+          <div>
+            <dt>Subtotal</dt>
+            <dd id="out-subtotal">-</dd>
+          </div>
+          <div>
+            <dt>Margin</dt>
+            <dd id="out-margin">-</dd>
+          </div>
+          <div>
+            <dt>Total sebelum diskon</dt>
+            <dd id="out-totalSebelumDiskon">-</dd>
+          </div>
+          <div>
+            <dt>Diskon</dt>
+            <dd id="out-diskon">-</dd>
+          </div>
+          <div class="total">
+            <dt>Total akhir</dt>
+            <dd id="out-totalAkhir">-</dd>
+          </div>
+          <div>
+            <dt>Uang muka</dt>
+            <dd id="out-uangMuka">-</dd>
+          </div>
+          <div>
+            <dt>Pelunasan</dt>
+            <dd id="out-pelunasan">-</dd>
+          </div>
+        </dl>
+
+        <button id="tombol-salin" type="button">
+          Salin ringkasan untuk WhatsApp
+        </button>
+        <p id="pesan-salin" class="sukses" role="status" hidden>
+          Ringkasan tersalin. Tinggal tempel di WhatsApp.
+        </p>
+      </section>
+
+      <footer>
+        <p>
+          Rumus dan batasannya ditulis terbuka di README. Alat ini membantu
+          menghitung, bukan nasihat pajak atau keuangan.
+        </p>
+      </footer>
+    </main>
+
+    <script src="calc.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

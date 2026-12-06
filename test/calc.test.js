@@ -1,0 +1,175 @@
+"use strict";
+
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const { hitungHarga, formatRupiah, buatRingkasan } = require("../calc.js");
+
+test("hitung dasar: jam x tarif + operasional", () => {
+  const h = hitungHarga({
+    namaProyek: "Landing page UMKM",
+    jam: 10,
+    tarifPerJam: 50000,
+    biayaOperasional: 100000,
+  });
+  assert.equal(h.biayaTenaga, 500000);
+  assert.equal(h.subtotal, 600000);
+  assert.equal(h.margin, 0);
+  assert.equal(h.totalSebelumDiskon, 600000);
+  assert.equal(h.totalAkhir, 600000);
+  assert.equal(h.uangMuka, 0);
+  assert.equal(h.pelunasan, 600000);
+});
+
+test("margin, diskon, dan uang muka", () => {
+  // subtotal 1.000.000, margin 20% = 200.000, total awal 1.200.000,
+  // diskon 10% = 120.000, total akhir 1.080.000,
+  // uang muka 50% = 540.000, pelunasan 540.000.
+  const h = hitungHarga({
+    jam: 20,
+    tarifPerJam: 50000,
+    biayaOperasional: 0,
+    marginPersen: 20,
+    diskonPersen: 10,
+    uangMukaPersen: 50,
+  });
+  assert.equal(h.subtotal, 1000000);
+  assert.equal(h.margin, 200000);
+  assert.equal(h.totalSebelumDiskon, 1200000);
+  assert.equal(h.diskon, 120000);
+  assert.equal(h.totalAkhir, 1080000);
+  assert.equal(h.uangMuka, 540000);
+  assert.equal(h.pelunasan, 540000);
+});
+
+test("semua nol menghasilkan total nol", () => {
+  const h = hitungHarga({ jam: 0, tarifPerJam: 0 });
+  assert.equal(h.subtotal, 0);
+  assert.equal(h.totalAkhir, 0);
+  assert.equal(h.uangMuka, 0);
+  assert.equal(h.pelunasan, 0);
+});
+
+test("diskon 100% membuat total akhir nol", () => {
+  const h = hitungHarga({
+    jam: 5,
+    tarifPerJam: 100000,
+    marginPersen: 25,
+    diskonPersen: 100,
+    uangMukaPersen: 50,
+  });
+  assert.equal(h.totalSebelumDiskon, 625000);
+  assert.equal(h.diskon, 625000);
+  assert.equal(h.totalAkhir, 0);
+  assert.equal(h.uangMuka, 0);
+  assert.equal(h.pelunasan, 0);
+});
+
+test("uang muka 100% membuat pelunasan nol", () => {
+  const h = hitungHarga({
+    jam: 2,
+    tarifPerJam: 75000,
+    uangMukaPersen: 100,
+  });
+  assert.equal(h.totalAkhir, 150000);
+  assert.equal(h.uangMuka, 150000);
+  assert.equal(h.pelunasan, 0);
+});
+
+test("pembulatan ke rupiah terdekat, uang muka + pelunasan = total", () => {
+  const h = hitungHarga({
+    jam: 3,
+    tarifPerJam: 33333,
+    marginPersen: 15,
+    diskonPersen: 7,
+    uangMukaPersen: 33,
+  });
+  assert.equal(h.uangMuka + h.pelunasan, h.totalAkhir);
+  assert.ok(Number.isInteger(h.totalAkhir));
+  assert.ok(Number.isInteger(h.uangMuka));
+});
+
+test("input negatif ditolak secara eksplisit", () => {
+  assert.throws(
+    () => hitungHarga({ jam: -1, tarifPerJam: 50000 }),
+    RangeError
+  );
+  assert.throws(
+    () => hitungHarga({ jam: 1, tarifPerJam: -50000 }),
+    RangeError
+  );
+  assert.throws(
+    () =>
+      hitungHarga({ jam: 1, tarifPerJam: 50000, biayaOperasional: -1000 }),
+    RangeError
+  );
+  assert.throws(
+    () => hitungHarga({ jam: 1, tarifPerJam: 50000, marginPersen: -5 }),
+    RangeError
+  );
+  assert.throws(
+    () => hitungHarga({ jam: 1, tarifPerJam: 50000, diskonPersen: -5 }),
+    RangeError
+  );
+  assert.throws(
+    () => hitungHarga({ jam: 1, tarifPerJam: 50000, uangMukaPersen: -5 }),
+    RangeError
+  );
+});
+
+test("diskon dan uang muka di atas 100% ditolak", () => {
+  assert.throws(
+    () => hitungHarga({ jam: 1, tarifPerJam: 50000, diskonPersen: 101 }),
+    RangeError
+  );
+  assert.throws(
+    () => hitungHarga({ jam: 1, tarifPerJam: 50000, uangMukaPersen: 150 }),
+    RangeError
+  );
+});
+
+test("input bukan angka ditolak", () => {
+  assert.throws(() => hitungHarga({ jam: "10", tarifPerJam: 50000 }), TypeError);
+  assert.throws(() => hitungHarga({ jam: NaN, tarifPerJam: 50000 }), TypeError);
+  assert.throws(
+    () => hitungHarga({ jam: 1, tarifPerJam: Infinity }),
+    TypeError
+  );
+  assert.throws(() => hitungHarga(null), TypeError);
+});
+
+test("margin di atas 100% diperbolehkan", () => {
+  const h = hitungHarga({ jam: 1, tarifPerJam: 100000, marginPersen: 150 });
+  assert.equal(h.margin, 150000);
+  assert.equal(h.totalAkhir, 250000);
+});
+
+test("formatRupiah memakai pemisah ribuan Indonesia", () => {
+  assert.equal(formatRupiah(1500000), "Rp1.500.000");
+  assert.equal(formatRupiah(0), "Rp0");
+  assert.throws(() => formatRupiah("1000"), TypeError);
+});
+
+test("ringkasan penawaran memuat total dan uang muka", () => {
+  const h = hitungHarga({
+    namaProyek: "Undangan digital",
+    jam: 10,
+    tarifPerJam: 50000,
+    biayaOperasional: 50000,
+    marginPersen: 20,
+    diskonPersen: 10,
+    uangMukaPersen: 50,
+  });
+  const teks = buatRingkasan(h);
+  assert.match(teks, /Penawaran harga: Undangan digital/);
+  assert.match(teks, /Total: Rp594\.000/);
+  assert.match(teks, /Uang muka 50%: Rp297\.000/);
+  assert.match(teks, /Pelunasan: Rp297\.000/);
+});
+
+test("ringkasan tanpa nama proyek dan tanpa diskon tetap rapi", () => {
+  const h = hitungHarga({ jam: 4, tarifPerJam: 50000 });
+  const teks = buatRingkasan(h);
+  assert.match(teks, /^Penawaran harga\n/);
+  assert.doesNotMatch(teks, /Diskon/);
+  assert.match(teks, /Total: Rp200\.000/);
+});
