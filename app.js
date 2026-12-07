@@ -12,6 +12,7 @@
     biayaOperasional: document.getElementById("biayaOperasional"),
     marginPersen: document.getElementById("marginPersen"),
     diskonPersen: document.getElementById("diskonPersen"),
+    potonganPersen: document.getElementById("potonganPersen"),
     uangMukaPersen: document.getElementById("uangMukaPersen"),
   };
 
@@ -23,6 +24,8 @@
     totalSebelumDiskon: document.getElementById("out-totalSebelumDiskon"),
     diskon: document.getElementById("out-diskon"),
     totalAkhir: document.getElementById("out-totalAkhir"),
+    potongan: document.getElementById("out-potongan"),
+    totalDitagih: document.getElementById("out-totalDitagih"),
     uangMuka: document.getElementById("out-uangMuka"),
     pelunasan: document.getElementById("out-pelunasan"),
   };
@@ -48,6 +51,7 @@
         biayaOperasional: bacaAngka(isian.biayaOperasional),
         marginPersen: bacaAngka(isian.marginPersen),
         diskonPersen: bacaAngka(isian.diskonPersen),
+        potonganPersen: bacaAngka(isian.potonganPersen),
         uangMukaPersen: bacaAngka(isian.uangMukaPersen),
       });
       hasilTerakhir = hasil;

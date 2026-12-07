@@ -90,6 +90,22 @@
           </label>
         </div>
 
+        <label>
+          Potongan platform/pajak (%)
+          <input
+            id="potonganPersen"
+            type="number"
+            min="0"
+            max="99.99"
+            step="any"
+            value="0"
+          />
+          <small>
+            Opsional. Harga ditagih dinaikkan (gross-up) supaya setelah
+            dipotong persen ini, yang kamu terima bersih tetap total akhir.
+          </small>
+        </label>
+
         <p id="pesan-error" class="error" role="alert" hidden></p>
       </form>
 
@@ -121,8 +137,16 @@
             <dd id="out-diskon">-</dd>
           </div>
           <div class="total">
-            <dt>Total akhir</dt>
+            <dt>Total akhir (diterima bersih)</dt>
             <dd id="out-totalAkhir">-</dd>
+          </div>
+          <div>
+            <dt>Potongan platform/pajak</dt>
+            <dd id="out-potongan">-</dd>
+          </div>
+          <div>
+            <dt>Total ditagih</dt>
+            <dd id="out-totalDitagih">-</dd>
           </div>
           <div>
             <dt>Uang muka</dt>

@@ -1,7 +1,8 @@
 # Kalkulator Harga Jasa Freelance
 
 Kalkulator harga jasa berbasis web, tanpa build step dan tanpa dependensi.
-Isi estimasi jam, tarif, biaya operasional, margin, diskon, dan uang muka,
+Isi estimasi jam, tarif, biaya operasional, margin, diskon, potongan
+platform/pajak, dan uang muka,
 lalu salin ringkasan penawarannya sebagai teks siap kirim ke WhatsApp.
 
 Dibuat untuk freelancer yang sering menghitung harga penawaran manual dan
@@ -31,6 +32,7 @@ Isian:
 | Biaya operasional (Rp) | Biaya di luar tenaga: domain, hosting, transport, dan sejenisnya |
 | Margin (%) | Keuntungan di atas subtotal |
 | Diskon (%) | Potongan dari total sebelum diskon, 0-100 |
+| Potongan platform/pajak (%) | Opsional, 0 sampai di bawah 100. Harga ditagih dinaikkan (gross-up) supaya yang diterima bersih tetap total akhir |
 | Uang muka (%) | Persentase yang dibayar di awal, 0-100 |
 
 Hasilnya terhitung otomatis setiap kolom diubah. Tombol
@@ -58,14 +60,18 @@ subtotal            = biaya tenaga + biaya operasional
 margin              = subtotal x margin% / 100
 total sebelum diskon = subtotal + margin
 diskon              = total sebelum diskon x diskon% / 100
-total akhir         = total sebelum diskon - diskon
-uang muka           = total akhir x uang muka% / 100
-pelunasan           = total akhir - uang muka
+total akhir         = total sebelum diskon - diskon  (diterima bersih)
+total ditagih       = total akhir / (1 - potongan% / 100)
+potongan            = total ditagih - total akhir
+uang muka           = total ditagih x uang muka% / 100
+pelunasan           = total ditagih - uang muka
 ```
 
 Semua nilai uang dibulatkan ke rupiah terdekat. Input negatif, diskon di
-atas 100%, atau uang muka di atas 100% ditolak dengan pesan error, bukan
-diam-diam diubah jadi nol.
+atas 100%, uang muka di atas 100%, atau potongan 100% ke atas ditolak
+dengan pesan error, bukan diam-diam diubah jadi nol. Contoh gross-up:
+ingin terima bersih Rp900.000 dan platform memotong 10%, maka yang
+ditagihkan Rp1.000.000, potongannya Rp100.000.
 
 ## Struktur file
 
@@ -85,15 +91,17 @@ Butuh Node.js (tanpa `npm install`, tidak ada dependensi):
 node --test
 ```
 
-Tes mencakup hitungan dasar, margin/diskon/uang muka, kasus nol, diskon
-100%, uang muka 100%, pembulatan, penolakan input negatif dan bukan angka,
-format Rupiah, dan isi ringkasan penawaran.
+Tes mencakup hitungan dasar, margin/diskon/uang muka, gross-up potongan
+platform/pajak, kasus nol, diskon 100%, uang muka 100%, pembulatan,
+penolakan input negatif, potongan 100%, dan bukan angka, format Rupiah,
+dan isi ringkasan penawaran.
 
 ## Batasan
 
 - Alat bantu hitung sederhana, **bukan nasihat pajak, akuntansi, atau
-  keuangan**. Pajak, potongan platform, dan biaya transfer tidak dihitung;
-  tambahkan sendiri lewat biaya operasional atau margin bila perlu.
+  keuangan**. Potongan platform/pajak hanya dihitung sebagai persen tetap
+  dari harga ditagih (gross-up); tarif pajak yang sebenarnya, potongan
+  berjenjang, dan biaya transfer tetap tanggung jawab kamu memeriksa.
 - Estimasi jam dan tarif sepenuhnya dari kamu. Kalkulator ini tidak tahu
   harga pasar dan tidak menjanjikan harga yang "benar".
 - Tidak ada data yang dikirim ke mana pun. Semua hitungan terjadi di

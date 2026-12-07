@@ -11,13 +11,21 @@
  *   margin        = subtotal * marginPersen / 100
  *   totalAwal     = subtotal + margin
  *   diskon        = totalAwal * diskonPersen / 100
- *   totalAkhir    = totalAwal - diskon
- *   uangMuka      = totalAkhir * uangMukaPersen / 100
- *   pelunasan     = totalAkhir - uangMuka
+ *   totalAkhir    = totalAwal - diskon        (yang ingin diterima bersih)
+ *   totalDitagih  = totalAkhir / (1 - potonganPersen / 100)
+ *   potongan      = totalDitagih - totalAkhir
+ *   uangMuka      = totalDitagih * uangMukaPersen / 100
+ *   pelunasan     = totalDitagih - uangMuka
+ *
+ * Potongan (fee platform, pajak, dan sejenisnya) dihitung gross-up:
+ * harga yang ditagihkan dinaikkan supaya setelah dipotong persen itu,
+ * yang diterima bersih tetap totalAkhir. Tanpa potongan, totalDitagih
+ * sama dengan totalAkhir.
  *
  * Semua nilai uang dibulatkan ke rupiah terdekat.
- * Input negatif, bukan angka, diskon di atas 100%, atau uang muka
- * di atas 100% ditolak dengan error, bukan diam-diam diubah.
+ * Input negatif, bukan angka, diskon di atas 100%, uang muka di atas
+ * 100%, atau potongan 100% ke atas ditolak dengan error, bukan
+ * diam-diam diubah.
  */
 
 function angkaValid(nilai, nama) {
@@ -50,7 +58,10 @@ function bulatkan(nilai) {
  * @param {number} [input.biayaOperasional] Biaya operasional dalam rupiah.
  * @param {number} [input.marginPersen]  Margin keuntungan dalam persen.
  * @param {number} [input.diskonPersen]  Diskon dalam persen, 0-100.
- * @param {number} [input.uangMukaPersen] Uang muka dalam persen, 0-100.
+ * @param {number} [input.potonganPersen] Potongan platform/pajak dalam
+ *   persen, 0 sampai di bawah 100. Dihitung gross-up ke totalDitagih.
+ * @param {number} [input.uangMukaPersen] Uang muka dalam persen, 0-100,
+ *   dihitung dari totalDitagih.
  */
 function hitungHarga(input) {
   if (input === null || typeof input !== "object") {
@@ -74,6 +85,15 @@ function hitungHarga(input) {
     "Diskon",
     100
   );
+  var potonganPersen = persenValid(
+    input.potonganPersen === undefined ? 0 : input.potonganPersen,
+    "Potongan"
+  );
+  if (potonganPersen >= 100) {
+    throw new RangeError(
+      "Potongan tidak boleh 100% atau lebih, karena harga gross-up-nya tidak terhingga."
+    );
+  }
   var uangMukaPersen = persenValid(
     input.uangMukaPersen === undefined ? 0 : input.uangMukaPersen,
     "Uang muka",
@@ -86,8 +106,13 @@ function hitungHarga(input) {
   var totalSebelumDiskon = subtotal + margin;
   var diskon = (totalSebelumDiskon * diskonPersen) / 100;
   var totalAkhir = bulatkan(totalSebelumDiskon - diskon);
-  var uangMuka = bulatkan((totalAkhir * uangMukaPersen) / 100);
-  var pelunasan = totalAkhir - uangMuka;
+  var totalDitagih =
+    potonganPersen === 0
+      ? totalAkhir
+      : bulatkan(totalAkhir / (1 - potonganPersen / 100));
+  var potongan = totalDitagih - totalAkhir;
+  var uangMuka = bulatkan((totalDitagih * uangMukaPersen) / 100);
+  var pelunasan = totalDitagih - uangMuka;
 
   return {
     namaProyek: namaProyek,
@@ -102,6 +127,10 @@ function hitungHarga(input) {
     diskonPersen: diskonPersen,
     diskon: bulatkan(diskon),
     totalAkhir: totalAkhir,
+    potonganPersen: potonganPersen,
+    potongan: potongan,
+    totalDitagih: totalDitagih,
+    diterimaBersih: totalAkhir,
     uangMukaPersen: uangMukaPersen,
     uangMuka: uangMuka,
     pelunasan: pelunasan,
@@ -160,6 +189,15 @@ function buatRingkasan(hasil) {
     );
   }
   baris.push("Total: " + formatRupiah(hasil.totalAkhir));
+  if (hasil.potongan > 0) {
+    baris.push(
+      "Potongan platform/pajak " +
+        hasil.potonganPersen +
+        "%: " +
+        formatRupiah(hasil.potongan)
+    );
+    baris.push("Total ditagih: " + formatRupiah(hasil.totalDitagih));
+  }
   if (hasil.uangMukaPersen > 0) {
     baris.push(
       "Uang muka " +

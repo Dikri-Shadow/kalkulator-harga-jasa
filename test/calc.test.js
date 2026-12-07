@@ -173,3 +173,52 @@ test("ringkasan tanpa nama proyek dan tanpa diskon tetap rapi", () => {
   assert.doesNotMatch(teks, /Diskon/);
   assert.match(teks, /Total: Rp200\.000/);
 });
+
+test("potongan platform di-gross-up, diterima bersih tetap total akhir", () => {
+  // total akhir 900.000, potongan 10% dari harga ditagih:
+  // ditagih 1.000.000, potongan 100.000, bersih 900.000.
+  // uang muka 50% dihitung dari yang ditagih.
+  const h = hitungHarga({
+    jam: 18,
+    tarifPerJam: 50000,
+    potonganPersen: 10,
+    uangMukaPersen: 50,
+  });
+  assert.equal(h.totalAkhir, 900000);
+  assert.equal(h.totalDitagih, 1000000);
+  assert.equal(h.potongan, 100000);
+  assert.equal(h.diterimaBersih, 900000);
+  assert.equal(h.uangMuka, 500000);
+  assert.equal(h.pelunasan, 500000);
+});
+
+test("tanpa potongan, total ditagih sama dengan total akhir", () => {
+  const h = hitungHarga({ jam: 4, tarifPerJam: 50000, uangMukaPersen: 50 });
+  assert.equal(h.potongan, 0);
+  assert.equal(h.totalDitagih, h.totalAkhir);
+  assert.equal(h.uangMuka + h.pelunasan, h.totalDitagih);
+});
+
+test("potongan 100% ke atas dan negatif ditolak", () => {
+  assert.throws(
+    () => hitungHarga({ jam: 1, tarifPerJam: 50000, potonganPersen: 100 }),
+    RangeError
+  );
+  assert.throws(
+    () => hitungHarga({ jam: 1, tarifPerJam: 50000, potonganPersen: -5 }),
+    RangeError
+  );
+});
+
+test("ringkasan memuat potongan dan total ditagih bila ada", () => {
+  const h = hitungHarga({
+    jam: 18,
+    tarifPerJam: 50000,
+    potonganPersen: 10,
+    uangMukaPersen: 50,
+  });
+  const teks = buatRingkasan(h);
+  assert.match(teks, /Potongan platform\/pajak 10%: Rp100\.000/);
+  assert.match(teks, /Total ditagih: Rp1\.000\.000/);
+  assert.match(teks, /Uang muka 50%: Rp500\.000/);
+});
