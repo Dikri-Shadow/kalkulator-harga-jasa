@@ -106,6 +106,22 @@
           </small>
         </label>
 
+        <label>
+          Bulatkan total ditagih ke atas
+          <select id="pembulatanKe">
+            <option value="0" selected>Tidak dibulatkan</option>
+            <option value="1000">Kelipatan Rp1.000</option>
+            <option value="5000">Kelipatan Rp5.000</option>
+            <option value="10000">Kelipatan Rp10.000</option>
+            <option value="25000">Kelipatan Rp25.000</option>
+            <option value="50000">Kelipatan Rp50.000</option>
+          </select>
+          <small>
+            Biar angka penawaran rapi. Selalu ke atas, jadi yang diterima
+            bersih tidak berkurang gara-gara pembulatan.
+          </small>
+        </label>
+
         <p id="pesan-error" class="error" role="alert" hidden></p>
       </form>
 
@@ -143,6 +159,10 @@
           <div>
             <dt>Potongan platform/pajak</dt>
             <dd id="out-potongan">-</dd>
+          </div>
+          <div>
+            <dt>Pembulatan total ditagih</dt>
+            <dd id="out-selisihPembulatan">-</dd>
           </div>
           <div>
             <dt>Total ditagih</dt>

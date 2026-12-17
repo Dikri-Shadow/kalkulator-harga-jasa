@@ -14,6 +14,7 @@
     diskonPersen: document.getElementById("diskonPersen"),
     potonganPersen: document.getElementById("potonganPersen"),
     uangMukaPersen: document.getElementById("uangMukaPersen"),
+    pembulatanKe: document.getElementById("pembulatanKe"),
   };
 
   var keluaran = {
@@ -25,6 +26,7 @@
     diskon: document.getElementById("out-diskon"),
     totalAkhir: document.getElementById("out-totalAkhir"),
     potongan: document.getElementById("out-potongan"),
+    selisihPembulatan: document.getElementById("out-selisihPembulatan"),
     totalDitagih: document.getElementById("out-totalDitagih"),
     uangMuka: document.getElementById("out-uangMuka"),
     pelunasan: document.getElementById("out-pelunasan"),
@@ -53,6 +55,7 @@
         diskonPersen: bacaAngka(isian.diskonPersen),
         potonganPersen: bacaAngka(isian.potonganPersen),
         uangMukaPersen: bacaAngka(isian.uangMukaPersen),
+        pembulatanKe: bacaAngka(isian.pembulatanKe),
       });
       hasilTerakhir = hasil;
       pesanError.hidden = true;

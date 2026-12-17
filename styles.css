@@ -67,7 +67,8 @@ label small {
   margin-top: 6px;
 }
 
-input {
+input,
+select {
   display: block;
   width: 100%;
   margin-top: 6px;
@@ -80,7 +81,8 @@ input {
   font-size: 1rem;
 }
 
-input:focus {
+input:focus,
+select:focus {
   outline: 2px solid var(--aksen);
   outline-offset: 1px;
   border-color: transparent;

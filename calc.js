@@ -12,15 +12,20 @@
  *   totalAwal     = subtotal + margin
  *   diskon        = totalAwal * diskonPersen / 100
  *   totalAkhir    = totalAwal - diskon        (yang ingin diterima bersih)
- *   totalDitagih  = totalAkhir / (1 - potonganPersen / 100)
- *   potongan      = totalDitagih - totalAkhir
+ *   totalDitagih  = totalAkhir / (1 - potonganPersen / 100),
+ *                   lalu dibulatkan ke atas ke kelipatan pembulatanKe
+ *                   bila diisi (0 = tanpa pembulatan kelipatan)
+ *   diterimaBersih = totalDitagih * (1 - potonganPersen / 100)
+ *   potongan      = totalDitagih - diterimaBersih
  *   uangMuka      = totalDitagih * uangMukaPersen / 100
  *   pelunasan     = totalDitagih - uangMuka
  *
  * Potongan (fee platform, pajak, dan sejenisnya) dihitung gross-up:
  * harga yang ditagihkan dinaikkan supaya setelah dipotong persen itu,
  * yang diterima bersih tetap totalAkhir. Tanpa potongan, totalDitagih
- * sama dengan totalAkhir.
+ * sama dengan totalAkhir. Pembulatan kelipatan selalu ke atas, jadi
+ * diterima bersih tidak pernah kurang dari totalAkhir gara-gara
+ * pembulatan; selisihnya dilaporkan sebagai selisihPembulatan.
  *
  * Semua nilai uang dibulatkan ke rupiah terdekat.
  * Input negatif, bukan angka, diskon di atas 100%, uang muka di atas
@@ -62,6 +67,9 @@ function bulatkan(nilai) {
  *   persen, 0 sampai di bawah 100. Dihitung gross-up ke totalDitagih.
  * @param {number} [input.uangMukaPersen] Uang muka dalam persen, 0-100,
  *   dihitung dari totalDitagih.
+ * @param {number} [input.pembulatanKe] Kelipatan rupiah untuk membulatkan
+ *   totalDitagih ke atas, misalnya 5000. Bilangan bulat >= 0; 0 atau
+ *   tidak diisi berarti tanpa pembulatan kelipatan.
  */
 function hitungHarga(input) {
   if (input === null || typeof input !== "object") {
@@ -99,6 +107,13 @@ function hitungHarga(input) {
     "Uang muka",
     100
   );
+  var pembulatanKe = angkaValid(
+    input.pembulatanKe === undefined ? 0 : input.pembulatanKe,
+    "Pembulatan"
+  );
+  if (!Number.isInteger(pembulatanKe)) {
+    throw new RangeError("Pembulatan harus bilangan bulat rupiah.");
+  }
 
   var biayaTenaga = jam * tarifPerJam;
   var subtotal = biayaTenaga + biayaOperasional;
@@ -106,11 +121,21 @@ function hitungHarga(input) {
   var totalSebelumDiskon = subtotal + margin;
   var diskon = (totalSebelumDiskon * diskonPersen) / 100;
   var totalAkhir = bulatkan(totalSebelumDiskon - diskon);
-  var totalDitagih =
+  var totalDitagihSebelumPembulatan =
     potonganPersen === 0
       ? totalAkhir
       : bulatkan(totalAkhir / (1 - potonganPersen / 100));
-  var potongan = totalDitagih - totalAkhir;
+  var totalDitagih =
+    pembulatanKe > 0
+      ? Math.ceil(totalDitagihSebelumPembulatan / pembulatanKe) *
+        pembulatanKe
+      : totalDitagihSebelumPembulatan;
+  var selisihPembulatan = totalDitagih - totalDitagihSebelumPembulatan;
+  var diterimaBersih =
+    potonganPersen === 0
+      ? totalDitagih
+      : bulatkan(totalDitagih * (1 - potonganPersen / 100));
+  var potongan = totalDitagih - diterimaBersih;
   var uangMuka = bulatkan((totalDitagih * uangMukaPersen) / 100);
   var pelunasan = totalDitagih - uangMuka;
 
@@ -129,8 +154,11 @@ function hitungHarga(input) {
     totalAkhir: totalAkhir,
     potonganPersen: potonganPersen,
     potongan: potongan,
+    pembulatanKe: pembulatanKe,
+    totalDitagihSebelumPembulatan: totalDitagihSebelumPembulatan,
+    selisihPembulatan: selisihPembulatan,
     totalDitagih: totalDitagih,
-    diterimaBersih: totalAkhir,
+    diterimaBersih: diterimaBersih,
     uangMukaPersen: uangMukaPersen,
     uangMuka: uangMuka,
     pelunasan: pelunasan,
@@ -196,6 +224,16 @@ function buatRingkasan(hasil) {
         "%: " +
         formatRupiah(hasil.potongan)
     );
+  }
+  if (hasil.selisihPembulatan > 0) {
+    baris.push(
+      "Pembulatan ke atas kelipatan " +
+        formatRupiah(hasil.pembulatanKe) +
+        ": +" +
+        formatRupiah(hasil.selisihPembulatan)
+    );
+  }
+  if (hasil.potongan > 0 || hasil.selisihPembulatan > 0) {
     baris.push("Total ditagih: " + formatRupiah(hasil.totalDitagih));
   }
   if (hasil.uangMukaPersen > 0) {

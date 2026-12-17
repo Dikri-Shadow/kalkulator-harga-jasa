@@ -2,7 +2,7 @@
 
 Kalkulator harga jasa berbasis web, tanpa build step dan tanpa dependensi.
 Isi estimasi jam, tarif, biaya operasional, margin, diskon, potongan
-platform/pajak, dan uang muka,
+platform/pajak, pembulatan total ditagih, dan uang muka,
 lalu salin ringkasan penawarannya sebagai teks siap kirim ke WhatsApp.
 
 Dibuat untuk freelancer yang sering menghitung harga penawaran manual dan
@@ -34,6 +34,7 @@ Isian:
 | Diskon (%) | Potongan dari total sebelum diskon, 0-100 |
 | Potongan platform/pajak (%) | Opsional, 0 sampai di bawah 100. Harga ditagih dinaikkan (gross-up) supaya yang diterima bersih tetap total akhir |
 | Uang muka (%) | Persentase yang dibayar di awal, 0-100 |
+| Bulatkan total ditagih ke atas | Opsional: kelipatan Rp1.000–Rp50.000 supaya angka penawaran rapi. Selalu ke atas, diterima bersih tidak berkurang |
 
 Hasilnya terhitung otomatis setiap kolom diubah. Tombol
 **Salin ringkasan untuk WhatsApp** menyalin teks penawaran seperti ini:
@@ -61,8 +62,11 @@ margin              = subtotal x margin% / 100
 total sebelum diskon = subtotal + margin
 diskon              = total sebelum diskon x diskon% / 100
 total akhir         = total sebelum diskon - diskon  (diterima bersih)
-total ditagih       = total akhir / (1 - potongan% / 100)
-potongan            = total ditagih - total akhir
+total ditagih       = total akhir / (1 - potongan% / 100), lalu
+                      dibulatkan ke atas ke kelipatan yang dipilih
+                      (bila diisi; selisihnya ditampilkan terpisah)
+diterima bersih     = total ditagih x (1 - potongan% / 100)
+potongan            = total ditagih - diterima bersih
 uang muka           = total ditagih x uang muka% / 100
 pelunasan           = total ditagih - uang muka
 ```
@@ -71,7 +75,9 @@ Semua nilai uang dibulatkan ke rupiah terdekat. Input negatif, diskon di
 atas 100%, uang muka di atas 100%, atau potongan 100% ke atas ditolak
 dengan pesan error, bukan diam-diam diubah jadi nol. Contoh gross-up:
 ingin terima bersih Rp900.000 dan platform memotong 10%, maka yang
-ditagihkan Rp1.000.000, potongannya Rp100.000.
+ditagihkan Rp1.000.000, potongannya Rp100.000. Contoh pembulatan:
+total ditagih Rp594.000 dengan kelipatan Rp5.000 menjadi Rp595.000,
+selisih pembulatan Rp1.000 ditampilkan di rincian dan ringkasan.
 
 ## Struktur file
 
@@ -93,7 +99,9 @@ node --test
 
 Tes mencakup hitungan dasar, margin/diskon/uang muka, gross-up potongan
 platform/pajak, kasus nol, diskon 100%, uang muka 100%, pembulatan,
-penolakan input negatif, potongan 100%, dan bukan angka, format Rupiah,
+penolakan input negatif, potongan 100%, pembulatan kelipatan
+(termasuk sesudah gross-up dan penolakan nilai negatif/desimal),
+dan bukan angka, format Rupiah,
 dan isi ringkasan penawaran.
 
 ## Batasan

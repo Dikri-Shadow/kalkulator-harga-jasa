@@ -222,3 +222,78 @@ test("ringkasan memuat potongan dan total ditagih bila ada", () => {
   assert.match(teks, /Total ditagih: Rp1\.000\.000/);
   assert.match(teks, /Uang muka 50%: Rp500\.000/);
 });
+
+test("pembulatan kelipatan membulatkan total ditagih ke atas", () => {
+  // total akhir 594.000 dibulatkan ke kelipatan 5.000 jadi 595.000.
+  const h = hitungHarga({
+    jam: 10,
+    tarifPerJam: 50000,
+    biayaOperasional: 50000,
+    marginPersen: 20,
+    diskonPersen: 10,
+    uangMukaPersen: 50,
+    pembulatanKe: 5000,
+  });
+  assert.equal(h.totalAkhir, 594000);
+  assert.equal(h.totalDitagihSebelumPembulatan, 594000);
+  assert.equal(h.selisihPembulatan, 1000);
+  assert.equal(h.totalDitagih, 595000);
+  assert.equal(h.diterimaBersih, 595000);
+  assert.equal(h.uangMuka + h.pelunasan, 595000);
+});
+
+test("pembulatan kelipatan sesudah gross-up, bersih tidak kurang", () => {
+  // bersih target 901.000, potongan 10% -> ditagih 1.001.111,
+  // dibulatkan ke kelipatan 10.000 jadi 1.010.000,
+  // potongan 101.000, diterima bersih 909.000 (>= target).
+  const h = hitungHarga({
+    jam: 1,
+    tarifPerJam: 901000,
+    potonganPersen: 10,
+    pembulatanKe: 10000,
+  });
+  assert.equal(h.totalDitagih, 1010000);
+  assert.equal(h.potongan, 101000);
+  assert.equal(h.diterimaBersih, 909000);
+  assert.ok(h.diterimaBersih >= h.totalAkhir);
+});
+
+test("total yang sudah kelipatan tidak berubah, tanpa pembulatan selisih nol", () => {
+  const pas = hitungHarga({ jam: 4, tarifPerJam: 50000, pembulatanKe: 5000 });
+  assert.equal(pas.totalDitagih, 200000);
+  assert.equal(pas.selisihPembulatan, 0);
+  const mati = hitungHarga({ jam: 1, tarifPerJam: 123456 });
+  assert.equal(mati.pembulatanKe, 0);
+  assert.equal(mati.selisihPembulatan, 0);
+  assert.equal(mati.totalDitagih, 123456);
+});
+
+test("pembulatan negatif, desimal, dan bukan angka ditolak", () => {
+  assert.throws(
+    () => hitungHarga({ jam: 1, tarifPerJam: 50000, pembulatanKe: -5000 }),
+    RangeError
+  );
+  assert.throws(
+    () => hitungHarga({ jam: 1, tarifPerJam: 50000, pembulatanKe: 2500.5 }),
+    RangeError
+  );
+  assert.throws(
+    () => hitungHarga({ jam: 1, tarifPerJam: 50000, pembulatanKe: "5000" }),
+    TypeError
+  );
+});
+
+test("ringkasan memuat pembulatan dan total ditagih", () => {
+  const h = hitungHarga({
+    jam: 10,
+    tarifPerJam: 50000,
+    biayaOperasional: 50000,
+    marginPersen: 20,
+    diskonPersen: 10,
+    uangMukaPersen: 50,
+    pembulatanKe: 5000,
+  });
+  const teks = buatRingkasan(h);
+  assert.match(teks, /Pembulatan ke atas kelipatan Rp5\.000: \+Rp1\.000/);
+  assert.match(teks, /Total ditagih: Rp595\.000/);
+});
