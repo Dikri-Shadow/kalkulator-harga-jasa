@@ -36,6 +36,11 @@ Isian:
 | Uang muka (%) | Persentase yang dibayar di awal, 0-100 |
 | Bulatkan total ditagih ke atas | Opsional: kelipatan Rp1.000–Rp50.000 supaya angka penawaran rapi. Selalu ke atas, diterima bersih tidak berkurang |
 
+Angka boleh ditulis format Indonesia: `50.000`, `Rp1.500.000`, atau
+`1,5` untuk satu setengah jam. Titik grup ribuan dibaca sebagai
+pemisah ribuan (`1.500` = 1500), koma sebagai desimal. Teks yang
+bukan angka ditolak dengan pesan nama kolomnya.
+
 Hasilnya terhitung otomatis setiap kolom diubah. Tombol
 **Salin ringkasan untuk WhatsApp** menyalin teks penawaran seperti ini:
 
@@ -101,7 +106,8 @@ Tes mencakup hitungan dasar, margin/diskon/uang muka, gross-up potongan
 platform/pajak, kasus nol, diskon 100%, uang muka 100%, pembulatan,
 penolakan input negatif, potongan 100%, pembulatan kelipatan
 (termasuk sesudah gross-up dan penolakan nilai negatif/desimal),
-dan bukan angka, format Rupiah,
+dan bukan angka, format Rupiah, pembacaan angka format
+Indonesia (`50.000`, `Rp1.500.000`, `1,5`, penolakan teks bukan angka),
 dan isi ringkasan penawaran.
 
 ## Batasan

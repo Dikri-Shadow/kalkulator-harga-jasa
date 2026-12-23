@@ -2,7 +2,7 @@
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { hitungHarga, formatRupiah, buatRingkasan } = require("../calc.js");
+const { hitungHarga, formatRupiah, buatRingkasan, parseAngka } = require("../calc.js");
 
 test("hitung dasar: jam x tarif + operasional", () => {
   const h = hitungHarga({
@@ -296,4 +296,31 @@ test("ringkasan memuat pembulatan dan total ditagih", () => {
   const teks = buatRingkasan(h);
   assert.match(teks, /Pembulatan ke atas kelipatan Rp5\.000: \+Rp1\.000/);
   assert.match(teks, /Total ditagih: Rp595\.000/);
+});
+
+test("parseAngka menerima format Indonesia", () => {
+  assert.equal(parseAngka("50000"), 50000);
+  assert.equal(parseAngka("50.000"), 50000);
+  assert.equal(parseAngka("Rp1.500.000"), 1500000);
+  assert.equal(parseAngka("rp 75.000"), 75000);
+  assert.equal(parseAngka("1,5"), 1.5);
+  assert.equal(parseAngka("50.000,50"), 50000.5);
+  assert.equal(parseAngka("2.5"), 2.5);
+  assert.equal(parseAngka("-5"), -5);
+});
+
+test("parseAngka: titik grup ribuan bukan desimal", () => {
+  // "1.500" dalam format Indonesia adalah seribu lima ratus.
+  assert.equal(parseAngka("1.500"), 1500);
+});
+
+test("parseAngka menolak teks bukan angka dengan NaN", () => {
+  for (const teks of ["", "abc", "50rb", "1.2.3", "1,2,3", "Rp", 50000, null]) {
+    assert.ok(Number.isNaN(parseAngka(teks)), JSON.stringify(teks));
+  }
+  // NaN dari parseAngka ditolak hitungHarga dengan nama kolom.
+  assert.throws(
+    () => hitungHarga({ jam: 1, tarifPerJam: parseAngka("lima puluh ribu") }),
+    TypeError
+  );
 });

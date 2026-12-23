@@ -39,8 +39,9 @@
 
   function bacaAngka(elemen) {
     // Kolom kosong dianggap 0 supaya hasil tetap tampil saat mengetik.
+    // Format Indonesia diterima: "50.000", "Rp1.500.000", "1,5".
     if (elemen.value.trim() === "") return 0;
-    return Number(elemen.value);
+    return K.parseAngka(elemen.value);
   }
 
   function perbarui() {

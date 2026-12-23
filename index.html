@@ -16,8 +16,9 @@
         <h1>Kalkulator Harga Jasa</h1>
         <p>
           Hitung harga penawaran dari estimasi jam, tarif, biaya operasional,
-          margin, dan diskon. Hasilnya bisa disalin sebagai teks siap kirim
-          ke WhatsApp.
+          margin, dan diskon. Angka boleh ditulis format Indonesia,
+          misalnya 50.000 atau 1,5. Hasilnya bisa disalin sebagai teks
+          siap kirim ke WhatsApp.
         </p>
       </header>
 
@@ -35,15 +36,14 @@
         <div class="baris">
           <label>
             Estimasi jam
-            <input id="jam" type="number" min="0" step="any" value="10" />
+            <input id="jam" type="text" inputmode="decimal" value="10" />
           </label>
           <label>
             Tarif per jam (Rp)
             <input
               id="tarifPerJam"
-              type="number"
-              min="0"
-              step="any"
+              type="text"
+              inputmode="decimal"
               value="50000"
             />
           </label>
@@ -53,9 +53,8 @@
           Biaya operasional (Rp)
           <input
             id="biayaOperasional"
-            type="number"
-            min="0"
-            step="any"
+            type="text"
+            inputmode="decimal"
             value="0"
           />
           <small>Domain, hosting, transport, dan biaya lain di luar tenaga.</small>
@@ -64,16 +63,13 @@
         <div class="baris">
           <label>
             Margin (%)
-            <input id="marginPersen" type="number" min="0" step="any" value="20" />
+            <input id="marginPersen" type="text" inputmode="decimal" value="20" />
           </label>
           <label>
             Diskon (%)
             <input
               id="diskonPersen"
-              type="number"
-              min="0"
-              max="100"
-              step="any"
+              type="text" inputmode="decimal"
               value="0"
             />
           </label>
@@ -81,10 +77,7 @@
             Uang muka (%)
             <input
               id="uangMukaPersen"
-              type="number"
-              min="0"
-              max="100"
-              step="any"
+              type="text" inputmode="decimal"
               value="50"
             />
           </label>
@@ -94,10 +87,7 @@
           Potongan platform/pajak (%)
           <input
             id="potonganPersen"
-            type="number"
-            min="0"
-            max="99.99"
-            step="any"
+            type="text" inputmode="decimal"
             value="0"
           />
           <small>

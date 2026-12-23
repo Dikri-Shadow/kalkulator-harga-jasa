@@ -165,6 +165,30 @@ function hitungHarga(input) {
   };
 }
 
+/**
+ * Baca angka yang diketik dengan format Indonesia:
+ * "50000", "50.000", "Rp1.500.000", "1,5" (desimal koma),
+ * "50.000,50", dan "2.5" (titik desimal, bukan grup ribuan).
+ * Titik yang membentuk grup tiga digit selalu pemisah ribuan,
+ * jadi "1.500" dibaca 1500, bukan 1,5. Teks yang tidak dikenali
+ * menghasilkan NaN, supaya hitungHarga menolaknya dengan pesan
+ * nama kolom, bukan diam-diam jadi nol.
+ */
+function parseAngka(teks) {
+  if (typeof teks !== "string") return NaN;
+  var bersih = teks.trim().replace(/^rp\s*/i, "").replace(/\s+/g, "");
+  if (/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(bersih)) {
+    return Number(bersih.replace(/\./g, "").replace(",", "."));
+  }
+  if (/^-?\d+(,\d+)?$/.test(bersih)) {
+    return Number(bersih.replace(",", "."));
+  }
+  if (/^-?\d+\.\d+$/.test(bersih)) {
+    return Number(bersih);
+  }
+  return NaN;
+}
+
 var formatterRupiah = null;
 function formatRupiah(nilai) {
   if (typeof nilai !== "number" || !Number.isFinite(nilai)) {
@@ -250,6 +274,7 @@ function buatRingkasan(hasil) {
 
 var api = {
   hitungHarga: hitungHarga,
+  parseAngka: parseAngka,
   formatRupiah: formatRupiah,
   buatRingkasan: buatRingkasan,
 };
