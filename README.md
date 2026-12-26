@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/logo.svg" width="96" alt="Logo Kalkulator Harga Jasa"></p>
+
 # Kalkulator Harga Jasa Freelance
 
 Kalkulator harga jasa berbasis web, tanpa build step dan tanpa dependensi.
