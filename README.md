@@ -1,50 +1,56 @@
-<p align="center"><img src="assets/logo.svg" width="96" alt="Logo Kalkulator Harga Jasa"></p>
+<p align="center"><img src="assets/logo.svg" width="96" alt="Kalkulator Harga Jasa logo"></p>
 
-# Kalkulator Harga Jasa Freelance
+# Kalkulator Harga Jasa
 
-Kalkulator harga jasa berbasis web, tanpa build step dan tanpa dependensi.
-Isi estimasi jam, tarif, biaya operasional, margin, diskon, potongan
-platform/pajak, pembulatan total ditagih, dan uang muka,
-lalu salin ringkasan penawarannya sebagai teks siap kirim ke WhatsApp.
+A freelance service price calculator that produces a transparent quote summary ready to send over WhatsApp.
 
-Dibuat untuk freelancer yang sering menghitung harga penawaran manual dan
-ingin rinciannya transparan, baik untuk diri sendiri maupun untuk klien.
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![No build step](https://img.shields.io/badge/build-none-green)](#installation)
 
-## Cara pakai
+Enter estimated hours, your rate, operating costs, margin, discount, platform or tax deductions, total rounding, and down payment, then copy the quote summary as text ready for WhatsApp. Built for freelancers who price quotes by hand and want the breakdown to be transparent, for themselves and for the client.
 
-Tidak perlu instal apa pun. Buka `index.html` langsung di browser:
+> Indonesian context: the interface is in Indonesian, amounts are in rupiah, and number input accepts Indonesian formatting such as `50.000`, `Rp1.500.000`, and `1,5`.
+
+## Features
+
+- Live calculation: results update as every field changes.
+- Margin on top of the subtotal, and a discount on the pre-discount total.
+- Gross-up for platform or tax deductions: the billed price is raised so the amount you actually receive stays equal to your final total.
+- Optional rounding of the billed total up to a multiple of Rp1.000 to Rp50.000, so quote numbers look clean. Rounding is always up, and the difference is shown separately.
+- Down payment and remaining balance split.
+- Indonesian number input: thousand separators with dots, decimals with a comma. Text that is not a number is rejected with a message naming the field.
+- One-click copy of the quote summary for WhatsApp.
+- No build step, no dependencies, and no data sent anywhere. All calculation happens in your browser.
+
+## Installation
+
+Nothing to install. Open `index.html` directly in a browser:
 
 ```bash
-# pilihan 1: buka file-nya
+# option 1: open the file
 xdg-open index.html        # Linux
 open index.html            # macOS
 
-# pilihan 2: server statis sederhana
+# option 2: a simple static server
 python3 -m http.server 8000
-# lalu buka http://localhost:8000
+# then open http://localhost:8000
 ```
 
-Isian:
+## Usage
 
-| Kolom | Arti |
+| Field | Meaning |
 |---|---|
-| Nama proyek | Judul penawaran, boleh kosong |
-| Estimasi jam | Perkiraan jam kerja |
-| Tarif per jam (Rp) | Harga satu jam kerja kamu |
-| Biaya operasional (Rp) | Biaya di luar tenaga: domain, hosting, transport, dan sejenisnya |
-| Margin (%) | Keuntungan di atas subtotal |
-| Diskon (%) | Potongan dari total sebelum diskon, 0-100 |
-| Potongan platform/pajak (%) | Opsional, 0 sampai di bawah 100. Harga ditagih dinaikkan (gross-up) supaya yang diterima bersih tetap total akhir |
-| Uang muka (%) | Persentase yang dibayar di awal, 0-100 |
-| Bulatkan total ditagih ke atas | Opsional: kelipatan Rp1.000–Rp50.000 supaya angka penawaran rapi. Selalu ke atas, diterima bersih tidak berkurang |
+| Nama proyek | Quote title, may be left empty |
+| Estimasi jam | Estimated working hours |
+| Tarif per jam (Rp) | Your price for one working hour |
+| Biaya operasional (Rp) | Costs beyond labor: domain, hosting, transport, and similar |
+| Margin (%) | Profit on top of the subtotal |
+| Diskon (%) | Discount on the pre-discount total, 0 to 100 |
+| Potongan platform/pajak (%) | Optional, 0 to below 100. The billed price is grossed up so the net received stays equal to the final total |
+| Uang muka (%) | Percentage paid upfront, 0 to 100 |
+| Bulatkan total ditagih ke atas | Optional: round the billed total up to a multiple of Rp1.000 to Rp50.000 |
 
-Angka boleh ditulis format Indonesia: `50.000`, `Rp1.500.000`, atau
-`1,5` untuk satu setengah jam. Titik grup ribuan dibaca sebagai
-pemisah ribuan (`1.500` = 1500), koma sebagai desimal. Teks yang
-bukan angka ditolak dengan pesan nama kolomnya.
-
-Hasilnya terhitung otomatis setiap kolom diubah. Tombol
-**Salin ringkasan untuk WhatsApp** menyalin teks penawaran seperti ini:
+The **Salin ringkasan untuk WhatsApp** button copies a quote text like this:
 
 ```text
 Penawaran harga: Landing page UMKM
@@ -58,71 +64,50 @@ Uang muka 50%: Rp360.000
 Pelunasan: Rp360.000
 ```
 
-## Rumus yang dipakai
+## How it works
 
-Ditulis terbuka supaya bisa diperiksa:
+The formulas are written out in the open so they can be checked:
 
 ```text
-biaya tenaga        = estimasi jam x tarif per jam
-subtotal            = biaya tenaga + biaya operasional
+labor cost          = estimated hours x hourly rate
+subtotal            = labor cost + operating costs
 margin              = subtotal x margin% / 100
-total sebelum diskon = subtotal + margin
-diskon              = total sebelum diskon x diskon% / 100
-total akhir         = total sebelum diskon - diskon  (diterima bersih)
-total ditagih       = total akhir / (1 - potongan% / 100), lalu
-                      dibulatkan ke atas ke kelipatan yang dipilih
-                      (bila diisi; selisihnya ditampilkan terpisah)
-diterima bersih     = total ditagih x (1 - potongan% / 100)
-potongan            = total ditagih - diterima bersih
-uang muka           = total ditagih x uang muka% / 100
-pelunasan           = total ditagih - uang muka
+pre-discount total  = subtotal + margin
+discount            = pre-discount total x discount% / 100
+final total         = pre-discount total - discount   (net received)
+billed total        = final total / (1 - deduction% / 100), then
+                      rounded up to the chosen multiple if set
+                      (the rounding difference is shown separately)
+net received        = billed total x (1 - deduction% / 100)
+deduction           = billed total - net received
+down payment        = billed total x down payment% / 100
+remaining balance   = billed total - down payment
 ```
 
-Semua nilai uang dibulatkan ke rupiah terdekat. Input negatif, diskon di
-atas 100%, uang muka di atas 100%, atau potongan 100% ke atas ditolak
-dengan pesan error, bukan diam-diam diubah jadi nol. Contoh gross-up:
-ingin terima bersih Rp900.000 dan platform memotong 10%, maka yang
-ditagihkan Rp1.000.000, potongannya Rp100.000. Contoh pembulatan:
-total ditagih Rp594.000 dengan kelipatan Rp5.000 menjadi Rp595.000,
-selisih pembulatan Rp1.000 ditampilkan di rincian dan ringkasan.
+All money values are rounded to the nearest rupiah. Negative input, a discount above 100%, a down payment above 100%, or a deduction of 100% or more is rejected with an error message, never silently turned into zero. Gross-up example: you want to receive Rp900.000 net and the platform deducts 10%, so the billed amount is Rp1.000.000 and the deduction is Rp100.000. Rounding example: a billed total of Rp594.000 with a Rp5.000 multiple becomes Rp595.000, and the Rp1.000 rounding difference is shown in the breakdown and the summary.
 
-## Struktur file
-
-| File | Isi |
+| File | Contents |
 |---|---|
-| `index.html` | Halaman dan formulir |
-| `styles.css` | Tampilan, mobile-first |
-| `calc.js` | Logika hitung murni, tanpa DOM, bisa dites |
-| `app.js` | Penghubung formulir ke `calc.js` dan tombol salin |
-| `test/calc.test.js` | Tes logika memakai test runner bawaan Node |
+| `index.html` | Page and form |
+| `styles.css` | Mobile-first styling |
+| `calc.js` | Pure calculation logic, no DOM, testable |
+| `app.js` | Connects the form to `calc.js`, plus the copy button |
+| `test/calc.test.js` | Logic tests using Node's built-in test runner |
 
-## Tes
-
-Butuh Node.js (tanpa `npm install`, tidak ada dependensi):
+Tests (Node.js, no `npm install`, no dependencies):
 
 ```bash
 node --test
 ```
 
-Tes mencakup hitungan dasar, margin/diskon/uang muka, gross-up potongan
-platform/pajak, kasus nol, diskon 100%, uang muka 100%, pembulatan,
-penolakan input negatif, potongan 100%, pembulatan kelipatan
-(termasuk sesudah gross-up dan penolakan nilai negatif/desimal),
-dan bukan angka, format Rupiah, pembacaan angka format
-Indonesia (`50.000`, `Rp1.500.000`, `1,5`, penolakan teks bukan angka),
-dan isi ringkasan penawaran.
+The tests cover the basic calculation, margin, discount, and down payment, gross-up of platform or tax deductions, zero cases, 100% discount, 100% down payment, rounding, rejection of negative input, 100% deduction, rounding multiples (including after gross-up, and rejection of negative or decimal multiples), non-numeric input, rupiah formatting, Indonesian number parsing (`50.000`, `Rp1.500.000`, `1,5`, rejection of non-numeric text), and the quote summary contents.
 
-## Batasan
+## Limitations
 
-- Alat bantu hitung sederhana, **bukan nasihat pajak, akuntansi, atau
-  keuangan**. Potongan platform/pajak hanya dihitung sebagai persen tetap
-  dari harga ditagih (gross-up); tarif pajak yang sebenarnya, potongan
-  berjenjang, dan biaya transfer tetap tanggung jawab kamu memeriksa.
-- Estimasi jam dan tarif sepenuhnya dari kamu. Kalkulator ini tidak tahu
-  harga pasar dan tidak menjanjikan harga yang "benar".
-- Tidak ada data yang dikirim ke mana pun. Semua hitungan terjadi di
-  browser kamu.
+- A simple calculation aid, **not tax, accounting, or financial advice**. Platform or tax deductions are modeled as a fixed percentage of the billed price (gross-up); actual tax rates, tiered deductions, and transfer fees are your responsibility to verify.
+- Estimated hours and rates come entirely from you. The calculator does not know market prices and does not promise a "correct" price.
+- No data is sent anywhere. All calculation happens in your browser.
 
-## Lisensi
+## License
 
-MIT, lihat [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE).
